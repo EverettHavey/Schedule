@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matalick Portal | Alex Nallom</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --sidebar-bg: #0f172a;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --accent: #38bdf8;
+            --online: #22c55e;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            margin: 0;
+            display: flex;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar-bg);
+            color: white;
+            padding: 2rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar h2 { color: var(--accent); font-size: 1.2rem; margin-bottom: 2rem; letter-spacing: 1px; }
+        .nav-link { padding: 12px 0; border-bottom: 1px solid #1e293b; opacity: 0.7; font-size: 0.9rem; cursor: pointer; transition: 0.2s; }
+        .nav-link:hover { opacity: 1; color: var(--accent); }
+        .active { opacity: 1; color: var(--accent); font-weight: 600; }
+
+        .main { flex-grow: 1; padding: 2rem; max-width: 1200px; margin: 0 auto; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .profile-section { display: flex; align-items: center; gap: 1rem; position: relative; }
+        
+        .pfp-container { position: relative; }
+        
+        .pfp-circle { 
+            width: 52px; 
+            height: 52px; 
+            background-color: #cbd5e1; 
+            background-image: url('images/Alex3.png'); /* PATH CHECK: Ensure folder is 'image' and file is 'alex3.png' */
+            background-size: cover;
+            background-position: center;
+            border-radius: 50%; 
+            border: 2px solid var(--primary); 
+            flex-shrink: 0;
+        }
+
+        /* The Online Status Dot */
+        .status-dot {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 12px;
+            height: 12px;
+            background-color: var(--online);
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        /* Table Styling */
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; padding: 1.2rem 1rem; text-align: left; font-size: 0.75rem; text-transform: uppercase; color: #64748b; }
+        td { padding: 1.2rem 1rem; border-top: 1px solid #f1f5f9; font-size: 0.9rem; }
+
+        .tag { padding: 4px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; display: inline-block; }
+        .meeting { background: #dbeafe; color: #1e40af; }
+        .work { background: #f1f5f9; color: #475569; }
+        .priority { background: #fee2e2; color: #991b1b; }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; padding: 1rem; box-sizing: border-box; }
+            .sidebar h2 { margin-bottom: 0.5rem; text-align: center; }
+            .nav-link { display: none; }
+            .main { padding: 1rem; }
+            header { flex-direction: column; text-align: center; gap: 1rem; }
+            thead { display: none; }
+            tr { display: block; margin-bottom: 1rem; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; }
+            td { display: flex; justify-content: space-between; padding: 0.5rem 0; border: none; }
+            td:before { content: attr(data-label); font-weight: bold; color: #64748b; font-size: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>MATALICK INC.</h2>
+        <div class="nav-link active">Daily Schedule</div>
+        <div class="nav-link">Sales Pipeline</div>
+        <div class="nav-link">Team Coaching</div>
+        <div class="nav-link">Resource Hub</div>
+        <div class="nav-link">Settings</div>
+    </div>
+
+    <div class="main">
+        <header>
+            <div>
+                <h1 id="today-name" style="margin:0; font-size: 1.6rem;">Dashboard</h1>
+                <p id="full-date" style="color: #64748b; margin: 5px 0; font-size: 0.9rem;"></p>
+            </div>
+            <div class="profile-section">
+                <div style="text-align: right">
+                    <div style="font-weight: bold; font-size: 1.1rem;">Alex Nallom</div>
+                    <div style="font-size: 0.8rem; color: #64748b">Sales Supervisor | #88219</div>
+                </div>
+                <div class="pfp-container">
+                    <div class="pfp-circle" id="pfp"></div>
+                    <div class="status-dot"></div>
+                </div>
+            </div>
+        </header>
+
+        <div class="card">
+            <table id="schedule-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Activity</th>
+                        <th>Classification</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody id="schedule-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const schedules = {
+            'Weekdays': [
+                {t: '08:00 AM', a: 'System Prep', ty: 'work', n: 'Reviewing CRM alerts and lead distribution.'},
+                {t: '08:45 AM', a: 'Daily Stand-up', ty: 'meeting', n: 'Team sync on daily revenue targets.'},
+                {t: '10:00 AM', a: 'Floor Roaming', ty: 'work', n: 'Active coaching on outbound calls.'},
+                {t: '11:15 AM', a: 'Pipeline Audit', ty: 'priority', n: 'Scrubbing high-value Q1 accounts.'},
+                {t: '12:30 PM', a: 'LUNCH BREAK', ty: 'work', n: 'Offline'},
+                {t: '01:30 PM', a: 'Strategy Sync', ty: 'meeting', n: 'Matalick Pro rollout with Director.'},
+                {t: '03:45 PM', a: 'Client Escalation', ty: 'priority', n: 'Tier-1 account resolution.'},
+                {t: '05:15 PM', a: 'Closing Sync', ty: 'meeting', n: 'Final booking verification.'}
+            ]
+        };
+
+        function init() {
+            const now = new Date();
+            const dayName = now.toLocaleDateString('en-US', { weekday: 'long' });
+            document.getElementById('today-name').innerText = dayName;
+            document.getElementById('full-date').innerText = now.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+            const body = document.getElementById('schedule-body');
+            if (dayName === 'Saturday' || dayName === 'Sunday') {
+                body.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 5rem; color: #64748b; font-style: italic;">Offices closed for the weekend.</td></tr>';
+                return;
+            }
+
+            body.innerHTML = schedules['Weekdays'].map(item => `
+                <tr>
+                    <td data-label="Time" style="font-weight: 600; color: var(--primary);">${item.t}</td>
+                    <td data-label="Activity">${item.a}</td>
+                    <td data-label="Classification"><span class="tag ${item.ty}">${item.ty.toUpperCase()}</span></td>
+                    <td data-label="Details">${item.n}</td>
+                </tr>
+            `).join('');
+            
+            // Image Error Handling: If local file is missing, use a placeholder
+            const pfp = document.getElementById('pfp');
+            const img = new Image();
+            img.src = 'image/alex3.png';
+            img.onerror = function() {
+                pfp.style.backgroundImage = "url('https://ui-avatars.com/api/?name=Alex+Nallom&background=2563eb&color=fff')";
+            };
+        }
+        init();
+    </script>
+</body>
+</html>
